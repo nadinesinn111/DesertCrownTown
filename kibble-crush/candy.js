@@ -1,4 +1,4 @@
-var candies = ["green", "yellow", "purple", "red", "orange", "blue"];
+var kibbles = ["mouse", "feather", "yarn", "kibble", "coin", "fish"];
 var board = [];
 var columns = 9;
 var rows = 9;
@@ -110,92 +110,40 @@ function candyCrush() {
     threeCrush();
 }
 
-function threeCrush() {  
-
-    for(let r=0; r<rows; r++) {
-        for(let c=0; c<columns-2; c++) {
-            let candy1 = board[r][c];
-            let candy2 = board[r][c+1];
-            let candy3 = board[r][c+2];
-
-            if(candy1.src == candy2.src && candy2.src == candy3.src && !candy1.src.includes("candybg")) {
-                candy1.src = "./images/candybg.png";
-                candy2.src = "./images/candybg.png";
-                candy3.src = "./images/candybg.png";
-                score+= 30;
-                document.getElementById("score").innerHTML = score; 
+function threeCrush() {
+    // Check rows
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < columns - 2; c++) {
+            let k1 = board[r][c];
+            let k2 = board[r][c + 1];
+            let k3 = board[r][c + 2];
+            if (k1.src == k2.src && k2.src == k3.src && !k1.src.includes("blank")) {
+                let isCoin = k1.src.includes("coin");
+                k1.src = "./images/blank.png";
+                k2.src = "./images/blank.png";
+                k3.src = "./images/blank.png";
                 
+                score += isCoin ? 60 : 30;
+                document.getElementById("score").innerText = score;
             }
         }
     }
 
-    for(let c=0; c<columns; c++) {
-        for(let r=0; r<rows-2; r++) {
-            let candy1 = board[r][c];
-            let candy2 = board[r+1][c];
-            let candy3 = board[r+2][c];
-
-            if(candy1.src == candy2.src && candy2.src == candy3.src && !candy1.src.includes("candybg")) {
-                candy1.src = "./images/candybg.png";
-                candy2.src = "./images/candybg.png";
-                candy3.src = "./images/candybg.png";
-                score+= 30;
-                document.getElementById("score").innerHTML = score;
+    // Check columns
+    for (let c = 0; c < columns; c++) {
+        for (let r = 0; r < rows - 2; r++) {
+            let k1 = board[r][c];
+            let k2 = board[r + 1][c];
+            let k3 = board[r + 2][c];
+            if (k1.src == k2.src && k2.src == k3.src && !k1.src.includes("blank")) {
+                let isCoin = k1.src.includes("coin");
+                k1.src = "./images/blank.png";
+                k2.src = "./images/blank.png";
+                k3.src = "./images/blank.png";
+                
+                score += isCoin ? 60 : 30;
+                document.getElementById("score").innerText = score;
             }
-        }
-    }
-}
-
-
-function isValid() {
-    for(let r=0; r<rows; r++) {
-        for(let c=0; c<columns-2; c++) {
-            let candy1 = board[r][c];
-            let candy2 = board[r][c+1];
-            let candy3 = board[r][c+2];
-
-            if(candy1.src == candy2.src && candy2.src == candy3.src && !candy1.src.includes("candybg")) {
-                return true;
-            }
-        }
-    }
-
-    for(let c=0; c<columns; c++) {
-        for(let r=0; r<rows-2; r++) {
-            let candy1 = board[r][c];
-            let candy2 = board[r+1][c];
-            let candy3 = board[r+2][c];
-
-            if(candy1.src == candy2.src && candy2.src == candy3.src && !candy1.src.includes("candybg")) {
-                return true;
-            }
-        }
-    }
-
-    return false;
-}
-
-function slideCandies() {
-    for(let c=0; c< columns; c++) {
-        let index = rows-1;
-
-        for(let r=rows-1; r>=0; r--) {
-            if(!board[r][c].src.includes("candybg")) {
-                board[index][c].src = board[r][c].src; 
-                index--;
-            }
-        }
-
-        for(let r=index; r>=0; r--) {
-            board[r][c].src = "./images/candybg.png";
-        }
-    }
-}
-
-function newCandy() {
-    for(let c = 0; c<columns; c++) {
-        if(board[0][c].src.includes("candybg")) {
-            board[0][c].src = "./images/" + candies[Math.floor(Math.random() * candies.length)] + ".png";
         }
     }
 }
