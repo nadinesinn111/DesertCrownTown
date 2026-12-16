@@ -8,35 +8,41 @@ html, body {
     text-align: center;
 }
 
-body {
+#game-container {
+    width: 100%;
+    min-height: 650px;
+    padding: 15px 20px 25px 20px;
+    box-sizing: border-box;
     background-image: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)), url("../animalshelterDCT.jpg");
     background-size: cover;
     background-position: center center;
     background-repeat: no-repeat;
-    min-height: 680px;
-    max-height: 750px;
-    padding: 15px 20px;
-    box-sizing: border-box;
-    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
 }
-
-
-
 
 h1 {
     color: #f3d27a;
-    margin: 5px 0;
+    margin: 0 0 8px 0;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
 }
 
-h2 {
-    margin: 5px 0;
-    font-size: 20px;
+.stats-bar {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+    margin-bottom: 12px;
+    background-color: rgba(43, 33, 24, 0.8);
+    padding: 8px 22px;
+    border-radius: 10px;
+    border: 2px solid #d4af37;
 }
 
-h3 {
-    margin: 5px 0 15px 0;
+.stats-bar h2 {
+    margin: 0;
     font-size: 18px;
-    color: #f3d27a;
 }
 
 #board {
@@ -71,13 +77,14 @@ h3 {
 
 .back-btn {
     display: inline-block;
-    margin-top: 15px;
-    padding: 10px 18px;
+    margin-top: 16px;
+    padding: 10px 20px;
     background-color: #d4af37;
     color: #2b2118;
     text-decoration: none;
     font-weight: bold;
     border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
 }
 
 .back-btn:hover {
