@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DesertCrown Town — Master Prototype</title>
+  <title>DesertCrown Town</title>
   <style>
     :root {
       --sand: #f6efe4;
@@ -32,6 +32,7 @@
     .badge-pro { background: var(--gold); color: #2f2621; }
     button { cursor: pointer; border: none; border-radius: 8px; padding: 7px 12px; font-weight: 600; font-size: 0.84rem; }
     button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--terra); color: #fff; }
     .btn-sage { background: var(--sage); color: #fff; }
     .btn-gold { background: var(--gold); color: #2f2621; }
@@ -51,49 +52,80 @@
     h3 { margin: 8px 0 6px; font-size: 1rem; }
     h4 { margin: 10px 0 6px; font-size: 0.9rem; color: var(--terra-dark); }
 
-    /* Village Map with Clickable Hotspots */
+    /* Town Map & Invisible Building Hotspots */
     .map-wrap {
       position: relative; width: 100%; border-radius: 12px; overflow: hidden;
       border: 2px solid #bfa78a; background: linear-gradient(180deg, #e5cfa8, #d8b888);
-      min-height: 540px;
     }
     .map-wrap img { width: 100%; display: block; }
-     .hotspot {
+    .hotspot {
       position: absolute; transform: translate(-50%, -50%);
       background: transparent; color: transparent;
       border: none; border-radius: 14px;
-      padding: 0; font-size: 0;
-      box-shadow: none; cursor: pointer;
+      padding: 0; font-size: 0; box-shadow: none; cursor: pointer;
     }
     .hotspot:hover {
       background: rgba(255, 255, 255, 0.18);
       box-shadow: 0 0 12px rgba(255, 240, 180, 0.5);
     }
 
+    /* Interactive Building Interior Stage */
+    .scene-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .room-stage {
+      position: relative; width: 100%; min-height: 440px; border-radius: 12px; overflow: hidden;
+      border: 2px solid #bfa78a; background: linear-gradient(180deg, #f3e4cf 0%, #dfc49f 100%);
+      padding: 16px;
+    }
+    .room-hotspot {
+      position: absolute; background: rgba(47, 38, 33, 0.84); color: #fffcf7;
+      border: 2px solid var(--gold); border-radius: 12px; padding: 8px 10px;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .room-hotspot:hover { background: var(--terra); }
+
     .nav-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .card { border: 1.5px solid var(--border); border-radius: 10px; padding: 10px; background: #faf4eb; margin-bottom: 8px; }
+    .card.sick { border-color: #c84b4b; background: #fff2f2; }
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .ems { background: #2f2621; color: var(--gold); font-family: monospace; padding: 2px 7px; border-radius: 5px; font-size: 0.8rem; font-weight: 700; }
+    .ems { background: #2f2621; color: var(--gold); font-family: monospace; padding: 2px 7px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; }
     .rarity { font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border-radius: 5px; color: #fff; text-transform: uppercase; }
     .r-Common { background: #6c757d; } .r-Uncommon { background: var(--sage); }
     .r-Rare { background: var(--blue); } .r-Ultra-Rare { background: var(--purple); }
     .r-Legendary { background: #c5911b; color: #2f2621; }
+    .r-Alert { background: #b83b3b; color: #fff; }
 
-    .floor-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .floor-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
     .rooftop-view {
-      border-radius: 10px; padding: 14px; color: #fff; min-height: 130px;
+      border-radius: 10px; padding: 14px; color: #fff; min-height: 120px;
       display: flex; flex-direction: column; justify-content: space-between;
     }
     .sky-midday { background: linear-gradient(180deg, #5ca4d6, #d9b68c); }
     .sky-sunset { background: linear-gradient(180deg, #4b3869, #d97254, #f0b265); }
     .sky-midnight { background: linear-gradient(180deg, #161b33, #2c3559); }
 
-    .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
-    .mem-card {
-      height: 54px; background: #2f2621; color: var(--gold); border-radius: 8px;
-      display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; cursor: pointer; text-align: center; padding: 4px;
+    /* Kibble Crush Match-3 Board */
+    .crush-header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #2f2621; color: #fffcf7; padding: 8px 12px; border-radius: 10px;
+      margin-bottom: 10px; font-size: 0.84rem; font-weight: 700;
     }
-    .mem-card.open { background: #fff; color: var(--ink); border: 2px solid var(--sage); }
+    .crush-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px;
+      background: #e3d2bc; padding: 8px; border-radius: 12px; border: 2px solid #bfa78a;
+      max-width: 360px; margin: 0 auto;
+    }
+    .crush-tile {
+      aspect-ratio: 1 / 1; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 800; color: #fff; cursor: pointer; user-select: none;
+      box-shadow: inset 0 -3px 0 rgba(0,0,0,0.2);
+    }
+    .crush-tile.selected { outline: 3px solid #2f2621; transform: scale(1.07); }
+    .t-0 { background: #c86d51; }
+    .t-1 { background: #6b8e78; }
+    .t-2 { background: #d4a038; color: #2f2621; }
+    .t-3 { background: #3b6ea5; }
+    .t-4 { background: #7d4e9e; }
+    .t-5 { background: #b84a62; }
 
     .log-box {
       margin-top: 12px; background: #2f2621; color: #f4ece1; border-radius: 10px;
@@ -112,63 +144,48 @@
     footer { text-align: center; font-size: 0.76rem; color: var(--muted); padding: 16px; }
   </style>
 </head>
-
 <body>
 <header>
   <div class="brand">DesertCrown <span>Town</span></div>
   <div class="stats-bar">
     <div class="pill">Coins: <span id="coinCount">60</span></div>
-    <div class="pill">Cats: <span id="catCount">0</span>/<span id="catCap">1</span></div>
-    <div id="tierBadge" class="pill">Free Resident</div>
+    <div class="pill">Cats: <span id="catCount">0</span>/<span id="catCap">15</span></div>
+    <div id="tierBadge" class="pill">Skyscraper Resident</div>
     <button id="upgradeBtn" class="btn-gold" onclick="openUpgrade()">Upgrade ($3 / $39)</button>
   </div>
 </header>
 
 <main>
-  <!-- Left: Scrollable Village Map with Invisible Building Hitboxes -->
+  <!-- Left: Town Map OR Active Building Interior Scene -->
   <section class="panel">
-    <h2>Explore DesertCrown Town (Click Any Building)</h2>
-    <div class="map-wrap">
-      <img src="https://i.ibb.co/Xfxp50c2/image-d8c4eb2.jpg" alt="DesertCrown Town Map" onerror="this.style.display='none'" />
-      
-      <!-- 1. Town Show Hall (Top Left) -->
-      <button class="hotspot" style="top:13%; left:29%; width:36%; height:10%;" onclick="go('show')" title="Town Show Hall">Town Show Hall</button>
-      
-      <!-- 2. Adoption Shelter (Upper Right) -->
-      <button class="hotspot" style="top:30%; left:68%; width:38%; height:11%;" onclick="go('shelter')" title="Adoption Shelter">Adoption Shelter</button>
-      
-      <!-- 3. Genetics Research Lab (Middle Left - Glass Dome) -->
-      <button class="hotspot" style="top:44%; left:29%; width:40%; height:11%;" onclick="go('lab')" title="Genetics Research Lab">Genetics Lab</button>
-      
-      <!-- 4. General Store / Town Bazaar (Middle Right) -->
-      <button class="hotspot" style="top:54%; left:71%; width:38%; height:11%;" onclick="go('bazaar')" title="General Store & Town Bazaar">Town Bazaar &amp; Store</button>
-      
-      <!-- 5. Cat Cafe & Notice Board (Lower Left + Board by Bridge) -->
-      <button class="hotspot" style="top:66%; left:37%; width:42%; height:11%;" onclick="go('cafe')" title="Cat Cafe & Wanted Board">Cat Cafe Board</button>
-      <button class="hotspot" style="top:70%; left:81%; width:20%; height:9%;" onclick="go('cafe')" title="Wanted & Notice Board">Notice Board</button>
-      
-      <!-- 6. Cattery & Nursery (Bottom Left - Glass Roof Catio) -->
-      <button class="hotspot" style="top:81%; left:26%; width:40%; height:12%;" onclick="go('home')" title="Cattery & Nursery">My Cattery &amp; Home</button>
-      
-      <!-- 7. Crown & Paw Registry & Arcade (Bottom Right) -->
-      <button class="hotspot" style="top:86%; left:75%; width:34%; height:10%;" onclick="go('registry')" title="Crown & Paw Registry & Arcade">Registry &amp; Arcade</button>
-      
-      <!-- 8. South Travel Signpost (Bottom Left Wooden Arrow -> Flagstaff & Downtown City) -->
-      <button class="hotspot" style="top:93%; left:32%; width:14%; height:6%;" onclick="go('travel')" title="Travel to Flagstaff & Downtown City">Travel Signpost</button>
+    <div id="townMapContainer">
+      <h2>Explore DesertCrown Town (Click Any Building)</h2>
+      <div class="map-wrap">
+        <img src="https://ibb.co" alt="DesertCrown Town Map" onerror="this.style.display='none'" />
+        <button class="hotspot" style="top:13%; left:29%; width:36%; height:10%;" onclick="go('show')" title="Town Show Hall">Town Show Hall</button>
+        <button class="hotspot" style="top:30%; left:68%; width:38%; height:11%;" onclick="go('shelter')" title="Adoption Shelter">Adoption Shelter</button>
+        <button class="hotspot" style="top:44%; left:29%; width:40%; height:11%;" onclick="go('lab')" title="Genetics Lab">Genetics Lab</button>
+        <button class="hotspot" style="top:54%; left:71%; width:38%; height:11%;" onclick="go('store')" title="General Store">General Store</button>
+        <button class="hotspot" style="top:66%; left:37%; width:42%; height:11%;" onclick="go('cafe')" title="Cat Cafe Board">Cat Cafe Board</button>
+        <button class="hotspot" style="top:70%; left:81%; width:20%; height:9%;" onclick="go('cafe')" title="Notice Board">Notice Board</button>
+        <button class="hotspot" style="top:81%; left:26%; width:40%; height:12%;" onclick="go('home')" title="DesertCrown Cattery">DesertCrown Cattery</button>
+        <button class="hotspot" style="top:86%; left:75%; width:34%; height:10%;" onclick="go('arcade')" title="Registry &amp; Arcade">Registry &amp; Arcade</button>
+        <button class="hotspot" style="top:93%; left:32%; width:14%; height:6%;" onclick="go('travel')" title="Travel Signpost">Travel Signpost</button>
+      </div>
     </div>
+    <div id="interiorSceneContainer" style="display:none;"></div>
   </section>
-
-
   <!-- Right: Active Building & Your Cats -->
   <section class="panel">
     <div class="nav-strip">
-      <button class="btn-outline" onclick="go('home')">My Home</button>
+      <button class="btn-outline" onclick="go('home')">My Cattery</button>
       <button class="btn-outline" onclick="go('shelter')">Shelter</button>
-      <button class="btn-outline" onclick="go('bazaar')">Bazaar</button>
-      <button class="btn-outline" onclick="go('arcade')">Arcade</button>
+      <button class="btn-outline" onclick="go('store')">General Store</button>
+      <button class="btn-outline" onclick="go('arcade')">Kibble Crush</button>
       <button class="btn-outline" onclick="go('show')">Show Hall</button>
       <button class="btn-outline" onclick="go('cafe')">Cat Cafe</button>
-      <button class="btn-outline" onclick="go('registry')">Leaderboard</button>
+      <button class="btn-outline" onclick="go('travel')">Travel</button>
+      <button class="btn-gold" id="musicBtn" onclick="toggleMusic()">Music: Off</button>
     </div>
 
     <div id="buildingView"></div>
@@ -177,12 +194,12 @@
     <div id="catList"></div>
 
     <div class="log-box" id="logBox">
-      <div>Welcome to DesertCrown Town! Zero login required—your progress auto-saves locally.</div>
+      <div>Welcome to DesertCrown Town! Progress auto-saves locally.</div>
     </div>
   </section>
 </main>
 
-<!-- $3 Key vs $39 Custom Pair Modal -->
+<!-- $3 Key vs $39 Master Bundle Modal -->
 <div id="upgradeModal" class="modal-bg">
   <div class="modal">
     <h2>Unlock Breeder Access</h2>
@@ -190,24 +207,25 @@
       <div class="card">
         <strong>$3 Cattery Key</strong>
         <ul style="padding-left:16px; font-size:0.8rem;">
-          <li>2-Story Villa (10 Slots)</li>
-          <li>BRI, SPH &amp; MCO Breeding</li>
-          <li>Bazaar Shop (5 Listings)</li>
+          <li>Unlocks 2nd Floor Breeding</li>
+          <li>Expands Loft to 20 Slots</li>
+          <li>Reveals EMS Color Codes</li>
         </ul>
         <button class="btn-sage" style="width:100%;" onclick="setTier('key')">Demo $3 Key</button>
       </div>
       <div class="card" style="border-color:var(--gold); background:#fdf6e4;">
-        <strong>$39 Custom Master Bundle</strong>
+        <strong>$39 Master Suburb Bundle</strong>
         <ul style="padding-left:16px; font-size:0.8rem;">
-          <li><strong>Design Custom Queen &amp; Sire</strong></li>
-          <li><strong>3-Story Rooftop Moon Estate (25 Slots)</strong></li>
-          <li>Unlimited Lab DNA Tests</li>
+          <li><strong>High-End Suburb Estate (25 Slots)</strong></li>
+          <li><strong>Sunset Catio +5 &amp; Stud Barn +5</strong></li>
+          <li><strong>Auto-Litter &amp; Auto-Feeders</strong></li>
+          <li><strong>2 Custom Rare Cats (192 Colors)</strong></li>
         </ul>
         <button class="btn-gold" style="width:100%;" onclick="setTier('master')">Demo $39 Bundle</button>
       </div>
     </div>
     <div style="display:flex; gap:8px;">
-      <input type="text" id="keyInput" placeholder="Gumroad Key (CROWN-KEY-2026 or CROWN-MASTER-39)" />
+      <input type="text" id="keyInput" placeholder="Enter Key (CROWN-KEY-2026 or CROWN-MASTER-39)" />
       <button class="btn-primary" onclick="redeemKey()">Apply</button>
     </div>
     <div style="text-align:right; margin-top:10px;">
@@ -217,15 +235,85 @@
 </div>
 
 <footer>
-  DesertCrown Town • Terms: All cats, Crown Coins, and items are virtual entertainment items with no real-world cash value; player-to-player real-money trading is prohibited.
+  DesertCrown Town • Terms: All cats, Kibble Coins, and items are virtual entertainment items with no real-world cash value; player-to-player real-money trading is prohibited.
 </footer>
 
-
 <script>
-  const SAVE_KEY = "desertcrown_town_v2";
-  const MAX_SHELTER_ROOM = 6;
+  // Cozy Web Audio Music Loop + Occasional Soft Cat Mew
+  let audioCtx = null;
+  let musicPlaying = false;
+  let musicTimer = null;
+  let mewTimer = null;
+  let noteStep = 0;
 
-  // Generates 192 EMS Color/Pattern/Coat options (12 colors x 8 patterns x 2 lengths = 192)
+  const cozyNotes = [261.63, 329.63, 392.00, 523.25, 440.00, 392.00, 329.63, 293.66];
+
+  function playCozyNote() {
+    if (!musicPlaying || !audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = cozyNotes[noteStep % cozyNotes.length];
+    noteStep++;
+
+    const now = audioCtx.currentTime;
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.035, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.8);
+  }
+
+  function playSoftCatMew() {
+    if (!musicPlaying || !audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+
+    const now = audioCtx.currentTime;
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(740, now + 0.16);
+    osc.frequency.exponentialRampToValueAtTime(460, now + 0.45);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.04, now + 0.1);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.5);
+  }
+
+  function toggleMusic() {
+    const btn = document.getElementById('musicBtn');
+    if (!musicPlaying) {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      musicPlaying = true;
+      btn.textContent = "Music: On";
+      playCozyNote();
+      musicTimer = setInterval(playCozyNote, 850);
+      mewTimer = setInterval(() => {
+        if (Math.random() < 0.65) playSoftCatMew();
+      }, 14000);
+    } else {
+      musicPlaying = false;
+      btn.textContent = "Music: Off";
+      clearInterval(musicTimer);
+      clearInterval(mewTimer);
+    }
+  }
+  const SAVE_KEY = "desertcrown_town_v3";
+  const MAX_SHELTER_ROOM = 6;
+  const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+  // 192 Rare EMS combinations (12 colors x 8 patterns x 2 lengths = 192)
   // Excludes DBE and Odd-Eyed so those remain breeding-only rare traits
   function build192EmsOptions() {
     const colors = [
@@ -242,7 +330,6 @@
       { code: "h", name: "Chocolate Tortie", rarity: "Legendary" },
       { code: "j", name: "Lilac Tortie", rarity: "Legendary" }
     ];
-
     const patterns = [
       { code: "11", label: "Golden Shaded (Green Eyes)" },
       { code: "12", label: "Golden Chinchilla (Emerald Eyes)" },
@@ -253,7 +340,6 @@
       { code: "03 22", label: "Classic Tabby Bicolor (Copper Eyes)" },
       { code: "03", label: "Bicolor with White (Gold Eyes)" }
     ];
-
     const coats = [
       { suffix: "SH", label: "Shorthair" },
       { suffix: "LH", label: "Longhair" }
@@ -276,6 +362,38 @@
 
   const all192Combos = build192EmsOptions();
 
+  // 24 Common Starter Cats for the General Store (6 colors x 4 patterns = 24)
+  function build24StoreCats() {
+    const colors = [
+      { code: "n", name: "Black" },
+      { code: "a", name: "Blue" },
+      { code: "b", name: "Chocolate" },
+      { code: "c", name: "Lilac" },
+      { code: "d", name: "Red" },
+      { code: "e", name: "Cream" }
+    ];
+    const patterns = [
+      { code: "09", label: "Solid" },
+      { code: "22", label: "Classic Tabby" },
+      { code: "23", label: "Mackerel Tabby" },
+      { code: "03", label: "Bi-Color" }
+    ];
+    const pool = [];
+    colors.forEach(col => {
+      patterns.forEach(pat => {
+        pool.push({
+          breed: "British Shorthair",
+          code: "BRI " + col.code + " " + pat.code,
+          label: col.name + " " + pat.label + " Shorthair",
+          rarity: "Common"
+        });
+      });
+    });
+    return pool;
+  }
+
+  const store24Pool = build24StoreCats();
+
   const defaultState = {
     userId: Math.floor(Math.random() * 50000) + 1,
     coins: 60,
@@ -284,16 +402,15 @@
     floor: 1,
     sky: 'midnight',
     customClaimed: 0,
+    lastHealthDay: "",
+    lastStoreDay: "",
     cats: [],
     shelterPool: [
-      { name: "Clover", breed: "Domestic Shorthair", code: "HCS n 22", sex: "Female", rarity: "Common", isShelter: true },
-      { name: "Biscuit", breed: "Domestic Shorthair", code: "HCS d 09", sex: "Male", rarity: "Uncommon", isShelter: true },
-      { name: "Pebble", breed: "Domestic Shorthair", code: "HCS a 24", sex: "Female", rarity: "Common", isShelter: true }
+      { name: "Clover", breed: "Domestic Shorthair", code: "HCS n 22", sex: "Female", rarity: "Common", isShelter: true, bornAt: Date.now() - 7 * ONE_DAY_MS, vaxRound: 3, illness: null },
+      { name: "Biscuit", breed: "Domestic Shorthair", code: "HCS d 09", sex: "Male", rarity: "Uncommon", isShelter: true, bornAt: Date.now() - 7 * ONE_DAY_MS, vaxRound: 3, illness: null },
+      { name: "Pebble", breed: "Domestic Shorthair", code: "HCS a 24", sex: "Female", rarity: "Common", isShelter: true, bornAt: Date.now() - 7 * ONE_DAY_MS, vaxRound: 3, illness: null }
     ],
-    bazaarListings: [
-      { id: 101, seller: "Sunstone Cattery", name: "Nova", breed: "British Shorthair", code: "BRI ns 11 33", rarity: "Ultra-Rare", price: 85, sex: "Female" },
-      { id: 102, seller: "Saguaro Sphynx", name: "Ramses", breed: "Sphynx", code: "SPH f 03", rarity: "Rare", price: 70, sex: "Male" }
-    ],
+    storeListings: [],
     playerShop: [],
     notices: [
       { goal: "Stud/Queen Pairing", breed: "British Shorthair (BRI)", ems: "BRI ay 11 33", rarity: "Legendary", note: "Open to breeding pairings!", postedAt: Date.now() }
@@ -313,7 +430,7 @@
       const saved = JSON.parse(raw);
       Object.assign(state, saved);
     } catch (e) {
-      console.error("Could not load save:", e);
+      console.error("Save load error:", e);
     }
   }
 
@@ -326,16 +443,39 @@
 
   function getSkyscraperUnit(userId) {
     const towers = ["The Saguaro Spire", "Mirage Tower", "Golden Crown Plaza", "Ocotillo Heights"];
-    const unitsPerFloor = 20;
-    const unitsPerTower = 2000;
     const idx = Math.max(0, (userId || 1) - 1);
-    const towerName = towers[Math.floor(idx / unitsPerTower)] || ("DesertCrown Tower #" + (Math.floor(idx / unitsPerTower) + 1));
-    const unitInTower = idx % unitsPerTower;
-    const floor = Math.floor(unitInTower / unitsPerFloor) + 1;
-    const letter = String.fromCharCode(65 + (unitInTower % unitsPerFloor));
+    const towerName = towers[Math.floor(idx / 2000)] || ("DesertCrown Tower #" + (Math.floor(idx / 2000) + 1));
+    const unitInTower = idx % 2000;
+    const floor = Math.floor(unitInTower / 20) + 1;
+    const letter = String.fromCharCode(65 + (unitInTower % 20));
     return towerName + ", Floor " + floor + ", Unit " + floor + letter;
   }
 
+  function getCatAgeDays(cat) {
+    if (!cat.bornAt) return 7;
+    return Math.floor((Date.now() - cat.bornAt) / ONE_DAY_MS);
+  }
+
+  function runDailyHealthCheck() {
+    const today = new Date().toDateString();
+    if (state.lastHealthDay === today) return;
+    state.lastHealthDay = today;
+
+    const risk = state.tier === 'master' ? 0.05 : 0.14;
+    const issues = [
+      { name: "URI (Sneezing)", medCost: 35 },
+      { name: "Coccidia / Tummy", medCost: 40 },
+      { name: "Mild Eye Goop", medCost: 25 },
+      { name: "Ear Mites", medCost: 25 }
+    ];
+
+    state.cats.forEach(c => {
+      if (!c.isShelter && getCatAgeDays(c) < 7 && !c.illness && Math.random() < risk) {
+        c.illness = issues[Math.floor(Math.random() * issues.length)];
+        log("Health Alert: " + c.name + " came down with " + c.illness.name + "! Buy medicine before selling.");
+      }
+    });
+  }
   function updateUI() {
     document.getElementById('coinCount').textContent = state.coins;
     document.getElementById('catCount').textContent = state.cats.length;
@@ -348,20 +488,36 @@
 
     const cl = document.getElementById('catList');
     cl.innerHTML = state.cats.length === 0
-      ? '<p style="font-size:0.84rem;color:var(--muted);">No cats yet. Visit the Adoption Shelter or Town Bazaar to get started.</p>'
+      ? '<p style="font-size:0.84rem;color:var(--muted);">No cats yet. Visit the Adoption Shelter or General Store to get started.</p>'
       : state.cats.map((c, i) => {
-          const actionBtn = c.isShelter
-            ? '<button class="btn-outline" onclick="returnToShelter(' + i + ')">Return to Shelter</button>'
-            : '<button class="btn-outline" onclick="listInBazaar(' + i + ')">Sell in Bazaar</button>';
-          const shelterTag = c.isShelter ? ' <span class="rarity r-Common">Shelter Rescue</span>' : '';
+          const age = Math.min(7, getCatAgeDays(c));
+          const vax = c.vaxRound !== undefined ? c.vaxRound : 3;
+          const vaxCosts =;
+          const isSick = Boolean(c.illness);
 
-          return '<div class="card row-between">' +
-            '<div><strong>' + c.name + '</strong> (' + c.sex + ') <span class="rarity r-' + c.rarity + '">' + c.rarity + '</span>' + shelterTag + '<br/>' +
-            '<small>' + c.breed + ' • <span class="ems">' + (state.tier === 'free' ? 'EMS Locked' : c.code) + '</span> • Groom: ' + c.groom + '%</small></div>' +
-            '<div style="display:flex;gap:5px;">' +
-              '<button class="btn-sage" onclick="groomCat(' + i + ')">Groom</button>' +
-              actionBtn +
-            '</div>' +
+          let buttonsHTML = '<button class="btn-sage" onclick="groomCat(' + i + ')">Groom</button>';
+
+          if (isSick) {
+            buttonsHTML += '<button class="btn-primary" onclick="buyMedicine(' + i + ')">Meds (' + c.illness.medCost + 'c)</button>';
+          } else if (!c.isShelter && vax < 3) {
+            buttonsHTML += '<button class="btn-gold" onclick="payVetMilestone(' + i + ')">Vet ' + (vax + 1) + '/3 (' + vaxCosts[vax] + 'c)</button>';
+          }
+
+          if (c.isShelter) {
+            buttonsHTML += '<button class="btn-outline" onclick="returnToShelter(' + i + ')">Return to Shelter</button>';
+          } else {
+            const readyToSell = !isSick && age >= 7 && vax >= 3;
+            buttonsHTML += '<button class="btn-outline" ' + (!readyToSell ? 'disabled' : '') + ' onclick="listInStore(' + i + ')">Sell in General Store</button>';
+          }
+
+          const statusTag = isSick
+            ? ' <span class="rarity r-Alert">Sick: ' + c.illness.name + '</span>'
+            : (c.isShelter ? ' <span class="rarity r-Common">Shelter Rescue</span>' : ' <span class="rarity r-Uncommon">Day ' + age + '/7 • Vet ' + vax + '/3</span>');
+
+          return '<div class="card row-between ' + (isSick ? 'sick' : '') + '">' +
+            '<div><strong>' + c.name + '</strong> (' + c.sex + ') <span class="rarity r-' + c.rarity + '">' + c.rarity + '</span>' + statusTag + '<br/>' +
+            '<small>' + c.breed + ' • <span class="ems">' + (state.tier === 'free' ? 'EMS Locked' : c.code) + '</span> • Groom: ' + (c.groom || 80) + '%</small></div>' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;">' + buttonsHTML + '</div>' +
           '</div>';
         }).join('');
 
@@ -369,11 +525,53 @@
   }
 
   function groomCat(i) {
-    state.cats[i].groom = Math.min(100, state.cats[i].groom + 20);
+    state.cats[i].groom = Math.min(100, (state.cats[i].groom || 80) + 20);
     state.coins += 5;
     log("Groomed " + state.cats[i].name + " (+5 Coins).");
     updateUI();
   }
+
+  // 100-Coin Total Vet Schedule (30c -> 30c -> 40c)
+  function payVetMilestone(i) {
+    const cat = state.cats[i];
+    if (!cat || cat.isShelter) return;
+    const vax = cat.vaxRound || 0;
+    const schedule = [
+      { minDay: 2, cost: 30, label: "Round 1 Shots & Dewormer" },
+      { minDay: 4, cost: 30, label: "Round 2 Booster" },
+      { minDay: 6, cost: 40, label: "Final Vet Exam & Certificate" }
+    ];
+    if (vax >= 3) return;
+    const step = schedule[vax];
+    const age = getCatAgeDays(cat);
+
+    if (age < step.minDay) {
+      log(step.label + " unlocks on Day " + step.minDay + " (" + cat.name + " is currently Day " + age + ").");
+      return;
+    }
+    if (state.coins < step.cost) {
+      log("Need " + step.cost + " Kibble Coins for " + step.label + ".");
+      return;
+    }
+    state.coins -= step.cost;
+    cat.vaxRound = vax + 1;
+    log("Completed " + step.label + " for " + cat.name + " (-" + step.cost + " Coins).");
+    updateUI();
+  }
+
+  function buyMedicine(i) {
+    const cat = state.cats[i];
+    if (!cat || !cat.illness) return;
+    if (state.coins < cat.illness.medCost) {
+      log("Need " + cat.illness.medCost + " Kibble Coins for " + cat.illness.name + " medicine.");
+      return;
+    }
+    state.coins -= cat.illness.medCost;
+    log("Gave " + cat.name + " medicine for " + cat.illness.name + " (-" + cat.illness.medCost + " Coins). Healthy again!");
+    cat.illness = null;
+    updateUI();
+  }
+
   function renderHome() {
     const v = document.getElementById('buildingView');
     const homeTitle = state.tier === 'master'
@@ -382,18 +580,18 @@
 
     let floorHTML = '';
     if (state.floor === 1) {
-      floorHTML = '<div class="card"><strong>1st Floor: Main Cattery &amp; Care Lounge (15 Base Slots)</strong><p style="font-size:0.84rem;margin:4px 0;">Your active cats lounge here. Groom them daily to earn Kibble Coins.</p></div>';
+      floorHTML = '<div class="card"><strong>1st Floor: Main Cattery &amp; Care Lounge (15 Base Slots)</strong><p style="font-size:0.84rem;margin:4px 0;">Kittens grow over 7 days and require 3 vet milestones (100 coins total) before selling.</p></div>';
     } else if (state.floor === 2) {
       if (state.tier === 'free') {
         floorHTML = '<div class="card"><strong>2nd Floor Nursery Locked</strong><p style="font-size:0.84rem;">Unlock a <strong>$3 Cattery Key</strong> to access the Breeding &amp; Nursery Wing.</p><button class="btn-gold" onclick="openUpgrade()">Unlock $3 Key</button></div>';
       } else {
-        const fems = state.cats.filter(c => c.sex === 'Female' && !c.isShelter);
-        const males = state.cats.filter(c => c.sex === 'Male' && !c.isShelter);
+        const fems = state.cats.filter(c => c.sex === 'Female' && !c.isShelter && getCatAgeDays(c) >= 7 && !c.illness);
+        const males = state.cats.filter(c => c.sex === 'Male' && !c.isShelter && getCatAgeDays(c) >= 7 && !c.illness);
         floorHTML = '<div class="card"><strong>2nd Floor: Cattery &amp; Nursery Wing</strong>' +
-          '<p style="font-size:0.78rem;color:var(--muted);margin:4px 0;">Note: Shelter rescues are spayed/neutered and cannot be bred.</p>' +
+          '<p style="font-size:0.78rem;color:var(--muted);margin:4px 0;">Only healthy, mature (Day 7+) pedigree cats can breed. Shelter rescues cannot breed.</p>' +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;">' +
-            '<select id="qSel">' + (fems.length ? fems.map(f => '<option value="' + f.name + '">' + f.name + ' (' + f.code + ')</option>').join('') : '<option value="">No Pedigree Queens</option>') + '</select>' +
-            '<select id="sSel">' + (males.length ? males.map(m => '<option value="' + m.name + '">' + m.name + ' (' + m.code + ')</option>').join('') : '<option value="">No Pedigree Sires</option>') + '</select>' +
+            '<select id="qSel">' + (fems.length ? fems.map(f => '<option value="' + f.name + '">' + f.name + ' (' + f.code + ')</option>').join('') : '<option value="">No Ready Queens</option>') + '</select>' +
+            '<select id="sSel">' + (males.length ? males.map(m => '<option value="' + m.name + '">' + m.name + ' (' + m.code + ')</option>').join('') : '<option value="">No Ready Sires</option>') + '</select>' +
           '</div><button class="btn-primary" onclick="breedPair()">Breed EMS Litter</button></div>';
       }
     } else if (state.floor === 3) {
@@ -403,7 +601,7 @@
         const remainingClaims = Math.max(0, 2 - (state.customClaimed || 0));
         const builderHTML = remainingClaims > 0
           ? '<div class="card" style="margin-top:8px;" id="customPairBox"><strong>$39 Custom Foundation Pair Builder (' + remainingClaims + ' of 2 Remaining)</strong>' +
-              '<p style="font-size:0.78rem;color:var(--muted);margin:4px 0;">Choose any 2 cats (Male/Female, Male/Male, or Female/Female) across 192 rare EMS coat combinations. DBE &amp; Odd-Eyed are breeding-only.</p>' +
+              '<p style="font-size:0.78rem;color:var(--muted);margin:4px 0;">Choose any 2 cats across 192 rare EMS combinations. DBE &amp; Odd-Eyed are breeding-only.</p>' +
               '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0;">' +
                 '<select id="custBreed"><option value="BRI|British Shorthair">British Shorthair (BRI)</option><option value="BLH|British Longhair">British Longhair (BLH)</option><option value="SPH|Sphynx">Sphynx (SPH)</option><option value="MCO|Maine Coon">Maine Coon (MCO)</option></select>' +
                 '<select id="custEms">' + all192Combos.map((item, idx) => '<option value="' + idx + '">#' + (idx + 1) + ': ' + item.label + '</option>').join('') + '</select>' +
@@ -434,20 +632,44 @@
 
   function setFloor(f) { state.floor = f; renderHome(); }
   function setSky(s) { state.sky = s; renderHome(); }
-  function renderBazaar() {
+
+
+  // Daily 4-cat rotation from the 24 common starter cats for the General Store
+  function refreshDailyStore() {
+    const today = new Date().toDateString();
+    if (state.lastStoreDay === today && state.storeListings.length > 0) return;
+    state.lastStoreDay = today;
+
+    const shuffled = [...store24Pool].sort(() => Math.random() - 0.5).slice(0, 4);
+    const names = ["Dusty", "Cinder", "Rusty", "Misty", "Copper", "Sunny", "Juniper", "Tumble"];
+    state.storeListings = shuffled.map((item, idx) => ({
+      id: Date.now() + idx,
+      seller: "General Store Merchant",
+      name: names[Math.floor(Math.random() * names.length)],
+      breed: item.breed,
+      code: item.code,
+      label: item.label,
+      rarity: item.rarity,
+      price: 50,
+      sex: idx % 2 === 0 ? "Female" : "Male"
+    }));
+  }
+
+  function renderStore() {
+    refreshDailyStore();
     const v = document.getElementById('buildingView');
-    const marketHTML = state.bazaarListings.length === 0
-      ? '<p style="font-size:0.82rem;color:var(--muted);">Sold out for today! Check back tomorrow or visit the Cat Cafe board.</p>'
-      : state.bazaarListings.map((item, idx) =>
+    const marketHTML = state.storeListings.length === 0
+      ? '<p style="font-size:0.82rem;color:var(--muted);">General Store cats are sold out for today! Check back tomorrow or visit the Cat Cafe board.</p>'
+      : state.storeListings.map((item, idx) =>
           '<div class="card row-between">' +
             '<div><strong>' + item.name + '</strong> (' + item.sex + ') <span class="rarity r-' + item.rarity + '">' + item.rarity + '</span><br/>' +
-            '<small>' + item.breed + ' • <span class="ems">' + item.code + '</span> • Seller: ' + item.seller + '</small></div>' +
-            '<button class="btn-sage" onclick="buyBazaarCat(' + idx + ')">Buy (' + item.price + ' Coins)</button>' +
+            '<small>' + item.label + ' • <span class="ems">' + item.code + '</span></small></div>' +
+            '<button class="btn-sage" onclick="buyStoreCat(' + idx + ')">Buy (' + item.price + ' Coins)</button>' +
           '</div>'
         ).join('');
 
     const myStallHTML = state.playerShop.length === 0
-      ? '<p style="font-size:0.82rem;color:var(--muted);">Your stall is empty. Click "Sell in Bazaar" on any bred/purchased cat below (Shelter rescues cannot be sold).</p>'
+      ? '<p style="font-size:0.82rem;color:var(--muted);">Your counter is empty. Click "Sell in General Store" on any healthy Day 7+ bred/purchased cat below (Shelter rescues cannot be sold).</p>'
       : state.playerShop.map((p, idx) =>
           '<div class="card row-between">' +
             '<div><strong>' + p.name + '</strong> (<span class="ems">' + p.code + '</span>) — Offer: <strong>' + p.offer + ' Coins</strong></div>' +
@@ -455,97 +677,264 @@
           '</div>'
         ).join('');
 
-    v.innerHTML = '<h3>Town Bazaar — Player Marketplace</h3>' +
-      '<h4>Your Bazaar Stall (Incoming Offers)</h4>' + myStallHTML +
-      '<h4>Cats For Sale in Town</h4>' + marketHTML;
+    v.innerHTML = '<h3>General Store — Town Pet &amp; Supply Trading Post</h3>' +
+      '<h4>Your Trading Counter (Incoming Offers)</h4>' + myStallHTML +
+      '<h4>Today\'s Starter Cats For Sale (4 Daily Rotation)</h4>' + marketHTML;
   }
 
-  function listInBazaar(catIdx) {
+  function listInStore(catIdx) {
     const target = state.cats[catIdx];
     if (!target) return;
     if (target.isShelter) {
-      log("Shelter rescue cats cannot be sold at the Bazaar! You can return them to the Shelter if kennels have room.");
+      log("Shelter rescue cats cannot be sold at the General Store! You can return them to the Shelter if kennels have room.");
+      return;
+    }
+    if (target.illness) {
+      log("You cannot sell " + target.name + " while sick (" + target.illness.name + ")! Buy medicine first.");
+      return;
+    }
+    if (getCatAgeDays(target) < 7 || (target.vaxRound || 0) < 3) {
+      log(target.name + " must be Day 7+ and complete all 3 vet milestones (100 coins total) before selling!");
       return;
     }
     const cat = state.cats.splice(catIdx, 1)[0];
-    const offer = cat.rarity === 'Legendary' ? 140 : cat.rarity === 'Ultra-Rare' ? 100 : 55;
+    const offer = cat.rarity === 'Legendary' ? 280 : cat.rarity === 'Ultra-Rare' ? 210 : 165;
     state.playerShop.push({ ...cat, offer });
-    log("Listed " + cat.name + " in your Bazaar stall! A buyer offered " + offer + " Coins.");
+    log("Listed " + cat.name + " at the General Store! A buyer offered " + offer + " Kibble Coins.");
     updateUI();
-    go('bazaar');
+    go('store');
   }
 
   function acceptOffer(idx) {
     const sold = state.playerShop.splice(idx, 1)[0];
     state.coins += sold.offer;
-    log("Sold " + sold.name + " in the Town Bazaar for " + sold.offer + " Kibble Coins!");
+    log("Sold " + sold.name + " at the General Store for " + sold.offer + " Kibble Coins!");
     updateUI();
-    renderBazaar();
+    renderStore();
   }
 
-  function buyBazaarCat(idx) {
+  function buyStoreCat(idx) {
     if (state.cats.length >= state.catCap) {
-      log("Your cattery is full (" + state.cats.length + "/" + state.catCap + ")! Sell a cat or upgrade first.");
-      openUpgrade();
+      log("Your cattery is full (" + state.cats.length + "/" + state.catCap + ")! Sell a cat before buying.");
       return;
     }
-    const item = state.bazaarListings[idx];
+    const item = state.storeListings[idx];
     if (state.coins < item.price) { log("Need " + item.price + " Coins."); return; }
     state.coins -= item.price;
-    state.bazaarListings.splice(idx, 1);
-    state.cats.push({ ...item, groom: 90, isShelter: false });
-    log("Bought " + item.name + " (" + item.code + ") from the Town Bazaar!");
+    state.storeListings.splice(idx, 1);
+    state.cats.push({
+      ...item,
+      groom: 90,
+      isShelter: false,
+      bornAt: Date.now() - 7 * ONE_DAY_MS,
+      vaxRound: 3,
+      illness: null
+    });
+    log("Bought " + item.name + " (" + item.code + ") from the General Store!");
     updateUI();
-    renderBazaar();
+    renderStore();
   }
+  // Kibble Crush (Match-3 Puzzle Game)
+  const CRUSH_SIZE = 6;
+  const TILE_LABELS = ["Kibble", "Catnip", "Crown", "Yarn", "Feather", "Mouse"];
+  let crushBoard = [];
+  let selectedTile = null;
+  let crushScore = 0;
+  let crushMoves = 15;
 
-  let memPairs = [
-    { id: 1, text: "BRI ns 11 33" }, { id: 1, text: "Silver Shaded Pt" },
-    { id: 2, text: "SPH f 03" }, { id: 2, text: "Tortie Bicolor" },
-    { id: 3, text: "MCO n 22" }, { id: 3, text: "Classic Tabby" },
-    { id: 4, text: "w 63 DBE" }, { id: 4, text: "Dom. Blue Eyes" }
-  ];
-  let flipped = [], matchedCount = 0, mouseScore = 0, mouseTimer = null;
+  function startKibbleCrush() {
+    crushScore = 0;
+    crushMoves = 15;
+    selectedTile = null;
+    crushBoard = [];
 
-  function renderArcade() {
-    const v = document.getElementById('buildingView');
-    const shuffled = [...memPairs].sort(() => Math.random() - 0.5);
-    flipped = []; matchedCount = 0;
-    v.innerHTML = '<h3>Town Arcade — Play Mini-Games to Earn Coins</h3>' +
-      '<div class="card"><strong>1. Kitten Genetics Match (Memory Flip — Win 20 Coins)</strong>' +
-        '<div class="mem-grid" id="memGrid">' +
-          shuffled.map(c => '<div class="mem-card" data-id="' + c.id + '" data-txt="' + c.text + '" onclick="flipCard(this)">?</div>').join('') +
-        '</div></div>' +
-      '<div class="card row-between"><div><strong>2. Desert Mouse Catcher</strong><br/><small>Tap the mouse button as fast as you can in 8 seconds!</small></div>' +
-        '<button class="btn-primary" id="mouseBtn" onclick="startMouseGame()">Start Mouse Catcher</button></div>';
-  }
-
-  function flipCard(el) {
-    if (el.classList.contains('open') || flipped.length === 2) return;
-    el.classList.add('open'); el.textContent = el.dataset.txt;
-    flipped.push(el);
-    if (flipped.length === 2) {
-      if (flipped[0].dataset.id === flipped[1].dataset.id) {
-        matchedCount++; flipped = [];
-        if (matchedCount === 4) { state.coins += 20; log("Cleared Kitten Genetics Match! Won 20 Coins."); updateUI(); }
-      } else {
-        setTimeout(() => { flipped.forEach(c => { c.classList.remove('open'); c.textContent = '?'; }); flipped = []; }, 650);
+    for (let r = 0; r < CRUSH_SIZE; r++) {
+      const row = [];
+      for (let c = 0; c < CRUSH_SIZE; c++) {
+        let type;
+        do {
+          type = Math.floor(Math.random() * TILE_LABELS.length);
+        } while (
+          (c >= 2 && row[c - 1] === type && row[c - 2] === type) ||
+          (r >= 2 && crushBoard[r - 1][c] === type && crushBoard[r - 2][c] === type)
+        );
+        row.push(type);
       }
+      crushBoard.push(row);
+    }
+    renderKibbleCrush();
+  }
+
+  function renderKibbleCrush() {
+    const v = document.getElementById('buildingView');
+    let tilesHTML = '';
+    for (let r = 0; r < CRUSH_SIZE; r++) {
+      for (let c = 0; c < CRUSH_SIZE; c++) {
+        const t = crushBoard[r][c];
+        const isSel = selectedTile && selectedTile.r === r && selectedTile.c === c ? 'selected' : '';
+        tilesHTML += '<div class="crush-tile t-' + t + ' ' + isSel + '" onclick="clickCrushTile(' + r + ',' + c + ')">' + TILE_LABELS[t] + '</div>';
+      }
+    }
+
+    v.innerHTML =
+      '<h3>Kibble Crush — Match-3 Puzzle</h3>' +
+      '<p style="font-size:0.82rem;color:var(--muted);">Swap neighboring tiles to match 3 or more! Earn 1 Kibble Coin per 25 points.</p>' +
+      '<div class="crush-header">' +
+        '<span>Score: ' + crushScore + '</span>' +
+        '<span>Moves Left: ' + crushMoves + '</span>' +
+        '<button class="btn-gold" style="padding:4px 8px;font-size:0.75rem;" onclick="startKibbleCrush()">New Board</button>' +
+      '</div>' +
+      '<div class="crush-grid">' + tilesHTML + '</div>';
+  }
+
+  function clickCrushTile(r, c) {
+    if (crushMoves <= 0) return;
+    if (!selectedTile) {
+      selectedTile = { r, c };
+      renderKibbleCrush();
+      return;
+    }
+    const dr = Math.abs(selectedTile.r - r);
+    const dc = Math.abs(selectedTile.c - c);
+    if ((dr === 1 && dc === 0) || (dr === 0 && dc === 1)) {
+      swapTiles(selectedTile.r, selectedTile.c, r, c);
+      if (findAllMatches().length > 0) {
+        crushMoves -= 1;
+        selectedTile = null;
+        resolveBoardCascades();
+      } else {
+        swapTiles(selectedTile.r, selectedTile.c, r, c);
+        selectedTile = null;
+        renderKibbleCrush();
+      }
+    } else {
+      selectedTile = { r, c };
+      renderKibbleCrush();
     }
   }
 
-  function startMouseGame() {
-    mouseScore = 0;
-    const btn = document.getElementById('mouseBtn');
-    btn.textContent = "Tap Mouse! (0)";
-    btn.onclick = () => { mouseScore++; btn.textContent = "Tap Mouse! (" + mouseScore + ")"; };
-    clearTimeout(mouseTimer);
-    mouseTimer = setTimeout(() => {
-      state.coins += mouseScore;
-      log("Desert Mouse Catcher ended! Caught " + mouseScore + " mice (+ " + mouseScore + " Coins).");
+  function swapTiles(r1, c1, r2, c2) {
+    const temp = crushBoard[r1][c1];
+    crushBoard[r1][c1] = crushBoard[r2][c2];
+    crushBoard[r2][c2] = temp;
+  }
+
+  function findAllMatches() {
+    const matched = new Set();
+    for (let r = 0; r < CRUSH_SIZE; r++) {
+      for (let c = 0; c < CRUSH_SIZE - 2; c++) {
+        const t = crushBoard[r][c];
+        if (t !== null && t === crushBoard[r][c + 1] && t === crushBoard[r][c + 2]) {
+          matched.add(r + ',' + c);
+          matched.add(r + ',' + (c + 1));
+          matched.add(r + ',' + (c + 2));
+        }
+      }
+    }
+    for (let c = 0; c < CRUSH_SIZE; c++) {
+      for (let r = 0; r < CRUSH_SIZE - 2; r++) {
+        const t = crushBoard[r][c];
+        if (t !== null && t === crushBoard[r + 1][c] && t === crushBoard[r + 2][c]) {
+          matched.add(r + ',' + c);
+          matched.add((r + 1) + ',' + c);
+          matched.add((r + 2) + ',' + c);
+        }
+      }
+    }
+    return Array.from(matched).map(str => {
+      const parts = str.split(',');
+      return { r: parseInt(parts[0], 10), c: parseInt(parts[1], 10) };
+    });
+  }
+
+  function resolveBoardCascades() {
+    let matches = findAllMatches();
+    let combo = 1;
+    while (matches.length > 0) {
+      crushScore += matches.length * 10 * combo;
+      matches.forEach(m => { crushBoard[m.r][m.c] = null; });
+      for (let c = 0; c < CRUSH_SIZE; c++) {
+        let emptyRow = CRUSH_SIZE - 1;
+        for (let r = CRUSH_SIZE - 1; r >= 0; r--) {
+          if (crushBoard[r][c] !== null) {
+            crushBoard[emptyRow][c] = crushBoard[r][c];
+            if (emptyRow !== r) crushBoard[r][c] = null;
+            emptyRow--;
+          }
+        }
+        for (let r = emptyRow; r >= 0; r--) {
+          crushBoard[r][c] = Math.floor(Math.random() * TILE_LABELS.length);
+        }
+      }
+      combo++;
+      matches = findAllMatches();
+    }
+    renderKibbleCrush();
+    if (crushMoves <= 0) {
+      const won = Math.max(5, Math.floor(crushScore / 25));
+      state.coins += won;
+      log("Kibble Crush finished! Scored " + crushScore + " pts (+ " + won + " Kibble Coins)!");
       updateUI();
-      renderArcade();
-    }, 8000);
+    }
+  }
+
+  // Interactive Scene Switcher (Swaps Left Map for Building Interiors + Back to Map Button)
+  function backToMap() {
+    document.getElementById('interiorSceneContainer').style.display = 'none';
+    document.getElementById('townMapContainer').style.display = 'block';
+    go('home');
+  }
+
+  function showShelterScene() {
+    document.getElementById('townMapContainer').style.display = 'none';
+    const scene = document.getElementById('interiorSceneContainer');
+    scene.style.display = 'block';
+    scene.innerHTML =
+      '<div class="scene-header">' +
+        '<h2 style="margin:0;border:none;">DesertCrown Adoption Shelter</h2>' +
+        '<button class="btn-outline" onclick="backToMap()">Back to Town Map</button>' +
+      '</div>' +
+      '<div class="room-stage">' +
+        '<div style="text-align:center;color:#5c4938;margin-bottom:12px;">' +
+          '<strong>Adobe Rescue Kennels &amp; Kitten Playpen</strong><br/>' +
+          '<small>Click any area inside the shelter to browse kittens or play Kibble Crush!</small>' +
+        '</div>' +
+        '<button class="room-hotspot" style="top:22%; left:8%; width:40%; height:24%;" onclick="openShelterKennels()">' +
+          'Rescue Kennels<br/><small>(' + state.shelterPool.length + '/' + MAX_SHELTER_ROOM + ' Available)</small>' +
+        '</button>' +
+        '<button class="room-hotspot" style="top:22%; right:8%; width:40%; height:24%;" onclick="startKibbleCrush()">' +
+          'Kitten Playpen<br/><small>(Play Kibble Crush)</small>' +
+        '</button>' +
+        '<button class="room-hotspot" style="bottom:14%; left:8%; width:40%; height:22%;" onclick="log(\'Tidied shelter kennels and refilled water bowls (+10 Coins)!\'); state.coins += 10; updateUI();">' +
+          'Supply Shelf<br/><small>(Volunteer Care +10c)</small>' +
+        '</button>' +
+        '<button class="room-hotspot" style="bottom:14%; right:8%; width:40%; height:22%;" onclick="openShelterInfo()">' +
+          'Intake Desk<br/><small>(Adoption &amp; Return Rules)</small>' +
+        '</button>' +
+      '</div>';
+    openShelterKennels();
+  }
+
+  function openShelterKennels() {
+    const v = document.getElementById('buildingView');
+    const cards = state.shelterPool.length === 0
+      ? '<div class="card"><p>All shelter rescues have been adopted! Check back later.</p></div>'
+      : state.shelterPool.map((c, i) =>
+          '<div class="card row-between">' +
+            '<div><strong>' + c.name + '</strong> (' + c.sex + ') <span class="rarity r-' + c.rarity + '">' + c.rarity + '</span><br/>' +
+            '<small>Breed: ' + c.breed + ' • Companion Rescue (Cannot be sold at General Store)</small></div>' +
+            '<button class="btn-sage" onclick="adoptCat(' + i + ')">Adopt Rescue (Free)</button>' +
+          '</div>'
+        ).join('');
+    v.innerHTML = '<h3>Available Shelter Kittens (' + state.shelterPool.length + '/' + MAX_SHELTER_ROOM + ')</h3>' + cards;
+  }
+
+  function openShelterInfo() {
+    document.getElementById('buildingView').innerHTML =
+      '<h3>Shelter Front Desk &amp; Rules</h3>' +
+      '<div class="card"><p style="font-size:0.84rem;">• Shelter rescues are free companion cats.<br/>' +
+      '• Rescues cannot be bred or sold at the General Store.<br/>' +
+      '• You may return a rescue using <strong>Return to Shelter</strong> on your cat card only if kennels have fewer than ' + MAX_SHELTER_ROOM + ' cats.</p></div>';
   }
   function renderShow() {
     const v = document.getElementById('buildingView');
@@ -566,7 +955,7 @@
   }
 
   function judgeShow() {
-    if (state.cats.length === 0) { log("Adopt a cat first!"); return; }
+    if (state.cats.length === 0) { log("Adopt or buy a cat first!"); return; }
     const shine = parseInt(document.getElementById('shineVal').textContent);
     const cat = state.cats[0];
     const bonus = cat.rarity === 'Legendary' ? 35 : cat.rarity === 'Ultra-Rare' ? 20 : 10;
@@ -578,21 +967,11 @@
 
   function go(loc) {
     const v = document.getElementById('buildingView');
+    if (loc === 'shelter') { showShelterScene(); return; }
     if (loc === 'home') { renderHome(); return; }
-    if (loc === 'bazaar') { renderBazaar(); return; }
-    if (loc === 'arcade') { renderArcade(); return; }
+    if (loc === 'store') { renderStore(); return; }
+    if (loc === 'arcade') { startKibbleCrush(); return; }
     if (loc === 'show') { renderShow(); return; }
-
-    if (loc === 'shelter') {
-      const kennelInfo = '<p style="font-size:0.82rem;color:var(--muted);">Shelter Kennels Occupied: ' + state.shelterPool.length + '/' + MAX_SHELTER_ROOM + ' (Rescues cannot be sold at the Bazaar)</p>';
-      const listHTML = state.shelterPool.length === 0
-        ? '<p style="font-size:0.84rem;">All shelter rescues have been adopted! Check back later.</p>'
-        : state.shelterPool.map((c, i) =>
-            '<div class="card row-between"><div><strong>' + c.name + '</strong> (' + c.sex + ') • ' + c.breed + '</div>' +
-            '<button class="btn-sage" onclick="adoptCat(' + i + ')">Adopt Rescue (Free)</button></div>'
-          ).join('');
-      v.innerHTML = '<h3>Adoption Shelter</h3>' + kennelInfo + listHTML;
-    }
 
     if (loc === 'lab') {
       v.innerHTML = '<h3>Genetics Research Lab</h3><p style="font-size:0.84rem;">Test your cats for hidden recessive carriers (colorpoint, dilute, longhair).</p>' +
@@ -611,14 +990,6 @@
         '</div><button class="btn-primary" onclick="postNotice()">Publish Instantly</button>';
     }
 
-    if (loc === 'registry') {
-      v.innerHTML = '<h3>Crown &amp; Paw Registry — Breed Leaderboard</h3>' +
-        '<div class="card"><strong>#1 DesertCrown Cattery (Flagship)</strong> • British (BRI) • <span class="ems">BRI ay 11 33</span> <span class="rarity r-Legendary">Legendary</span></div>' +
-        '<div class="card"><strong>#2 Saguaro Sphynx House</strong> • Sphynx (SPH) • <span class="ems">SPH w 63 DBE</span> <span class="rarity r-Legendary">Legendary</span></div>' +
-        '<div class="card"><strong>#3 RedRock Giants</strong> • Maine Coon (MCO) • <span class="ems">MCO ns 22</span> <span class="rarity r-Rare">Rare</span></div>' +
-        '<button class="btn-purple" onclick="go(\'arcade\')">Go to Town Arcade</button>';
-    }
-
     if (loc === 'travel') {
       v.innerHTML = '<h3>Arizona Travel Signpost</h3>' +
         '<p style="font-size:0.84rem;">Follow the desert trail to visit new regions:</p>' +
@@ -628,23 +999,24 @@
           '<button class="btn-primary" onclick="go(\'home\')">Visit My Cattery</button></div>';
     }
   }
+
   function adoptCat(i) {
     if (state.cats.length >= state.catCap) {
       log("Cattery full (" + state.cats.length + "/" + state.catCap + ")! Sell a cat before adopting.");
       return;
     }
     const rescued = state.shelterPool.splice(i, 1)[0];
-    state.cats.push({ ...rescued, groom: 80, isShelter: true });
+    state.cats.push({ ...rescued, groom: 80, isShelter: true, bornAt: Date.now() - 7 * ONE_DAY_MS, vaxRound: 3, illness: null });
     log("Adopted rescue cat " + rescued.name + " from the Shelter!");
     updateUI();
-    go('shelter');
+    showShelterScene();
   }
 
   function returnToShelter(catIdx) {
     const cat = state.cats[catIdx];
     if (!cat || !cat.isShelter) return;
     if (state.shelterPool.length >= MAX_SHELTER_ROOM) {
-      log("Cannot return " + cat.name + ": the Adoption Shelter is completely full (" + state.shelterPool.length + "/" + MAX_SHELTER_ROOM + " kennels)!");
+      log("Cannot return " + cat.name + ": the Adoption Shelter is full (" + state.shelterPool.length + "/" + MAX_SHELTER_ROOM + " kennels)!");
       return;
     }
     const returned = state.cats.splice(catIdx, 1)[0];
@@ -678,7 +1050,10 @@
       sex,
       rarity: chosenCombo.rarity,
       groom: 100,
-      isShelter: false
+      isShelter: false,
+      bornAt: Date.now() - 7 * ONE_DAY_MS,
+      vaxRound: 3,
+      illness: null
     });
 
     state.customClaimed += 1;
@@ -694,14 +1069,25 @@
     }
     const q = state.cats.find(c => c.name === document.getElementById('qSel').value && !c.isShelter);
     const s = state.cats.find(c => c.name === document.getElementById('sSel').value && !c.isShelter);
-    if (!q || !s) { log("Select both a pedigree Queen and Sire."); return; }
+    if (!q || !s) { log("Select both a ready Queen and Sire."); return; }
 
     const prefix = q.code.split(' ')[0];
     const code = prefix + (q.code.includes('33') && s.code.includes('33') ? " ns 11 33" : " n 22");
     const rarity = code.includes('33') ? "Ultra-Rare" : "Uncommon";
     const name = "Kitten #" + (state.cats.length + 1);
-    state.cats.push({ name, breed: q.breed, code, sex: Math.random() < 0.5 ? 'Female' : 'Male', rarity, groom: 100, isShelter: false });
-    log("Bred " + q.name + " x " + s.name + " -> Born: " + name + " (" + code + ")!");
+    state.cats.push({
+      name,
+      breed: q.breed,
+      code,
+      sex: Math.random() < 0.5 ? 'Female' : 'Male',
+      rarity,
+      groom: 100,
+      isShelter: false,
+      bornAt: Date.now(),
+      vaxRound: 0,
+      illness: null
+    });
+    log("Bred " + q.name + " x " + s.name + " -> Born: " + name + " (" + code + ")! Raise for 7 days & complete 3 vet visits.");
     updateUI();
   }
 
@@ -749,6 +1135,7 @@
   }
 
   loadGame();
+  runDailyHealthCheck();
   updateUI();
   go('home');
 </script>
