@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DesertCrown Animal Shelter</title>
+    <style>
+        body {
+            background-color: #2b2118;
+            color: #fff8e7;
+            font-family: Arial, Helvetica, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 15px;
+        }
+        h1 {
+            margin: 5px 0 10px 0;
+            font-size: 24px;
+            color: #f3d27a;
+        }
+        p {
+            margin: 0 0 15px 0;
+            font-size: 15px;
+        }
+        .room-container {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            border: 4px solid #d4af37;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+        }
+        .room-container img {
+            display: block;
+            max-height: 80vh;
+            width: auto;
+            max-width: 100%;
+        }
+        .arcade-hotspot {
+            position: absolute;
+            top: 63%;
+            left: 55%;
+            width: 15%;
+            height: 21%;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: box-shadow 0.2s, background-color 0.2s;
+        }
+        .arcade-hotspot:hover {
+            background-color: rgba(255, 215, 0, 0.25);
+            box-shadow: 0 0 18px 6px rgba(255, 215, 0, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <h1>DesertCrown Animal Shelter</h1>
+    <p>Click the <strong>KibbleCrush Arcade Machine</strong> to play and earn Kibble Coins!</p>
+
+    <div class="room-container">
+        <img src="./animalshelterDCT.jpg" alt="DesertCrown Animal Shelter Interior">
+        <a href="./candy.html" class="arcade-hotspot" title="Play KibbleCrush!"></a>
+    </div>
+</body>
+</html>
