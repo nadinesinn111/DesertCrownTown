@@ -1,10 +1,14 @@
+html {
+    height: 100%;
+}
+
 body {
     background-color: #2b2118;
     background-image: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)), url("../animalshelterDCT.jpg");
     background-size: 100% 100%;
     background-repeat: no-repeat;
     background-position: center;
-    min-height: 100vh;
+    min-height: 100%;
     box-sizing: border-box;
     color: #fff8e7;
     font-family: Arial, Helvetica, sans-serif;
@@ -12,6 +16,7 @@ body {
     margin: 0;
     padding: 20px;
 }
+
 
 h1 {
     color: #f3d27a;
