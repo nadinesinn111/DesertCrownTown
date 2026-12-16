@@ -161,7 +161,7 @@
     <div id="townMapContainer">
       <h2>Explore DesertCrown Town (Click Any Building)</h2>
       <div class="map-wrap">
-        <img src="https://ibb.co" alt="DesertCrown Town Map" onerror="this.style.display='none'" />
+        <img src="https://i.ibb.co/Xfxp50c2/image-d8c4eb2.jpg" alt="DesertCrown Town Map" />
         <button class="hotspot" style="top:13%; left:29%; width:36%; height:10%;" onclick="go('show')" title="Town Show Hall">Town Show Hall</button>
         <button class="hotspot" style="top:30%; left:68%; width:38%; height:11%;" onclick="go('shelter')" title="Adoption Shelter">Adoption Shelter</button>
         <button class="hotspot" style="top:44%; left:29%; width:40%; height:11%;" onclick="go('lab')" title="Genetics Lab">Genetics Lab</button>
@@ -492,7 +492,7 @@
       : state.cats.map((c, i) => {
           const age = Math.min(7, getCatAgeDays(c));
           const vax = c.vaxRound !== undefined ? c.vaxRound : 3;
-          const vaxCosts =;
+          const vaxCosts = new Array(30, 30, 40);
           const isSick = Boolean(c.illness);
 
           let buttonsHTML = '<button class="btn-sage" onclick="groomCat(' + i + ')">Groom</button>';
