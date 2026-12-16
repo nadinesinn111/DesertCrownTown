@@ -1,51 +1,97 @@
-var kibbles = ["🐭", "🪶", "🧶", "🦴", "🪙", "🐟"];
+var candies = ["🐟", "🪙", "🐭", "🪶", "🧶", "🦴"];
 var board = [];
-var columns = 9;
 var rows = 9;
+var columns = 9;
 var score = 0;
+var turns = 20;
+var gameOver = false;
 
-var selectedCandy;
-var toBeDroppedCandy;
+var currTile;
+var otherTile;
 
-window.onload = function() {
+// Built-in Web Audio sound effects (no mp3 files needed)
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playSound(type) {
+    if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+    }
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    const now = audioCtx.currentTime;
+    if (type === "match") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(523.25, now); // C5
+        osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+        osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+    } else if (type === "invalid") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.linearRampToValueAtTime(110, now + 0.18);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.2);
+    } else if (type === "gameover") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.linearRampToValueAtTime(220, now + 0.5);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        osc.start(now);
+        osc.stop(now + 0.55);
+    }
+}
+
+window.onload = function () {
     startGame();
 
-    window.setInterval(function() {
-        candyCrush();
-        slideCandies();
-        newCandy();
-    }, 120);
+    window.setInterval(function () {
+        if (!gameOver) {
+            crushCandy();
+            slideCandy();
+            generateCandy();
+        }
+    }, 100);
 };
 
-function randomKibble() {
-    return kibbles[Math.floor(Math.random() * kibbles.length)];
+function randomCandy() {
+    return candies[Math.floor(Math.random() * candies.length)];
 }
 
 function startGame() {
     for (let r = 0; r < rows; r++) {
         let row = [];
         for (let c = 0; c < columns; c++) {
-            let candy = document.createElement("div");
-            candy.id = r.toString() + "-" + c.toString();
-            candy.innerText = randomKibble();
-            candy.draggable = true;
+            let tile = document.createElement("div");
+            tile.id = r.toString() + "-" + c.toString();
+            tile.innerText = randomCandy();
+            tile.draggable = true;
 
-            candy.addEventListener("dragstart", dragStart);
-            candy.addEventListener("dragover", dragOver);
-            candy.addEventListener("dragenter", dragEnter);
-            candy.addEventListener("dragleave", dragLeave);
-            candy.addEventListener("drop", dragDrop);
-            candy.addEventListener("dragend", dragEnd);
+            tile.addEventListener("dragstart", dragStart);
+            tile.addEventListener("dragover", dragOver);
+            tile.addEventListener("dragenter", dragEnter);
+            tile.addEventListener("dragleave", dragLeave);
+            tile.addEventListener("drop", dragDrop);
+            tile.addEventListener("dragend", dragEnd);
 
-            document.getElementById("board").append(candy);
-            row.push(candy);
+            document.getElementById("board").append(tile);
+            row.push(tile);
         }
         board.push(row);
     }
 }
 
 function dragStart() {
-    selectedCandy = this;
+    if (gameOver) return;
+    currTile = this;
 }
 
 function dragOver(e) {
@@ -59,18 +105,19 @@ function dragEnter(e) {
 function dragLeave() {}
 
 function dragDrop() {
-    toBeDroppedCandy = this;
+    if (gameOver) return;
+    otherTile = this;
 }
 
 function dragEnd() {
-    if (!selectedCandy || !toBeDroppedCandy) return;
-    if (selectedCandy.innerText === "" || toBeDroppedCandy.innerText === "") return;
+    if (gameOver || !currTile || !otherTile) return;
+    if (currTile.innerText === "" || otherTile.innerText === "") return;
 
-    let currCoords = selectedCandy.id.split("-");
+    let currCoords = currTile.id.split("-");
     let r = parseInt(currCoords[0]);
     let c = parseInt(currCoords[1]);
 
-    let otherCoords = toBeDroppedCandy.id.split("-");
+    let otherCoords = otherTile.id.split("-");
     let r2 = parseInt(otherCoords[0]);
     let c2 = parseInt(otherCoords[1]);
 
@@ -79,37 +126,57 @@ function dragEnd() {
     let moveUp = r2 == r - 1 && c == c2;
     let moveDown = r2 == r + 1 && c == c2;
 
-    if (moveLeft || moveRight || moveUp || moveDown) {
-        let currText = selectedCandy.innerText;
-        let otherText = toBeDroppedCandy.innerText;
-        selectedCandy.innerText = otherText;
-        toBeDroppedCandy.innerText = currText;
+    let isAdjacent = moveLeft || moveRight || moveUp || moveDown;
 
-        if (!isValid()) {
-            selectedCandy.innerText = currText;
-            toBeDroppedCandy.innerText = otherText;
+    if (isAdjacent) {
+        let currImg = currTile.innerText;
+        let otherImg = otherTile.innerText;
+        currTile.innerText = otherImg;
+        otherTile.innerText = currImg;
+
+        let validMove = checkValid();
+        if (!validMove) {
+            currTile.innerText = currImg;
+            otherTile.innerText = otherImg;
+            playSound("invalid");
+        } else {
+            turns -= 1;
+            document.getElementById("turns").innerText = turns;
+            if (turns <= 0) {
+                gameOver = true;
+                setTimeout(function () {
+                    playSound("gameover");
+                    if (confirm("Out of turns! You earned " + score + " Kibble Coins. Play again?")) {
+                        location.reload();
+                    }
+                }, 400);
+            }
         }
     }
+    currTile = null;
+    otherTile = null;
 }
 
-function candyCrush() {
-    threeCrush();
+function crushCandy() {
+    crushThree();
+    document.getElementById("score").innerText = score;
 }
 
-function threeCrush() {
+function crushThree() {
+    let matched = false;
+
     // Check rows
     for (let r = 0; r < rows; r++) {
         for (let c = 0; c < columns - 2; c++) {
-            let k1 = board[r][c];
-            let k2 = board[r][c + 1];
-            let k3 = board[r][c + 2];
-            if (k1.innerText == k2.innerText && k2.innerText == k3.innerText && k1.innerText !== "") {
-                let isCoin = k1.innerText === "🪙";
-                k1.innerText = "";
-                k2.innerText = "";
-                k3.innerText = "";
-                score += isCoin ? 60 : 30;
-                document.getElementById("score").innerText = score;
+            let candy1 = board[r][c];
+            let candy2 = board[r][c + 1];
+            let candy3 = board[r][c + 2];
+            if (candy1.innerText == candy2.innerText && candy2.innerText == candy3.innerText && candy1.innerText !== "") {
+                candy1.innerText = "";
+                candy2.innerText = "";
+                candy3.innerText = "";
+                score += 10;
+                matched = true;
             }
         }
     }
@@ -117,38 +184,42 @@ function threeCrush() {
     // Check columns
     for (let c = 0; c < columns; c++) {
         for (let r = 0; r < rows - 2; r++) {
-            let k1 = board[r][c];
-            let k2 = board[r + 1][c];
-            let k3 = board[r + 2][c];
-            if (k1.innerText == k2.innerText && k2.innerText == k3.innerText && k1.innerText !== "") {
-                let isCoin = k1.innerText === "🪙";
-                k1.innerText = "";
-                k2.innerText = "";
-                k3.innerText = "";
-                score += isCoin ? 60 : 30;
-                document.getElementById("score").innerText = score;
+            let candy1 = board[r][c];
+            let candy2 = board[r + 1][c];
+            let candy3 = board[r + 2][c];
+            if (candy1.innerText == candy2.innerText && candy2.innerText == candy3.innerText && candy1.innerText !== "") {
+                candy1.innerText = "";
+                candy2.innerText = "";
+                candy3.innerText = "";
+                score += 10;
+                matched = true;
             }
         }
     }
+
+    if (matched) {
+        playSound("match");
+    }
 }
 
-function isValid() {
+function checkValid() {
     for (let r = 0; r < rows; r++) {
         for (let c = 0; c < columns - 2; c++) {
-            let k1 = board[r][c];
-            let k2 = board[r][c + 1];
-            let k3 = board[r][c + 2];
-            if (k1.innerText == k2.innerText && k2.innerText == k3.innerText && k1.innerText !== "") {
+            let candy1 = board[r][c];
+            let candy2 = board[r][c + 1];
+            let candy3 = board[r][c + 2];
+            if (candy1.innerText == candy2.innerText && candy2.innerText == candy3.innerText && candy1.innerText !== "") {
                 return true;
             }
         }
     }
+
     for (let c = 0; c < columns; c++) {
         for (let r = 0; r < rows - 2; r++) {
-            let k1 = board[r][c];
-            let k2 = board[r + 1][c];
-            let k3 = board[r + 2][c];
-            if (k1.innerText == k2.innerText && k2.innerText == k3.innerText && k1.innerText !== "") {
+            let candy1 = board[r][c];
+            let candy2 = board[r + 1][c];
+            let candy3 = board[r + 2][c];
+            if (candy1.innerText == candy2.innerText && candy2.innerText == candy3.innerText && candy1.innerText !== "") {
                 return true;
             }
         }
@@ -156,7 +227,7 @@ function isValid() {
     return false;
 }
 
-function slideCandies() {
+function slideCandy() {
     for (let c = 0; c < columns; c++) {
         let ind = rows - 1;
         for (let r = columns - 1; r >= 0; r--) {
@@ -171,10 +242,10 @@ function slideCandies() {
     }
 }
 
-function newCandy() {
+function generateCandy() {
     for (let c = 0; c < columns; c++) {
         if (board[0][c].innerText === "") {
-            board[0][c].innerText = randomKibble();
+            board[0][c].innerText = randomCandy();
         }
     }
 }
