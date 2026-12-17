@@ -1,85 +1,76 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DesertCrown Animal Shelter</title>
-    <style>
-        body {
-            background-color: #2b2118;
-            color: #fff8e7;
-            font-family: Arial, Helvetica, sans-serif;
-            text-align: center;
-            margin: 0;
-            padding: 15px;
-        }
-        .top-bar {
-            margin-bottom: 10px;
-        }
-        .back-btn {
-            display: inline-block;
-            background-color: #d4af37;
-            color: #2b2118;
-            text-decoration: none;
-            font-weight: bold;
-            padding: 8px 16px;
-            border-radius: 6px;
-            font-size: 14px;
-        }
-        .back-btn:hover {
-            background-color: #f3d27a;
-        }
-        h1 {
-            margin: 5px 0 10px 0;
-            font-size: 24px;
-            color: #f3d27a;
-        }
-        p {
-            margin: 0 0 15px 0;
-            font-size: 15px;
-        }
-        .room-container {
-            position: relative;
-            display: inline-block;
-            max-width: 100%;
-            border: 4px solid #d4af37;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
-        }
-        .room-container img {
-            display: block;
-            max-height: 80vh;
-            width: auto;
-            max-width: 100%;
-        }
-        .arcade-hotspot {
-            position: absolute;
-            top: 63%;
-            left: 55%;
-            width: 15%;
-            height: 21%;
-            cursor: pointer;
-            border-radius: 8px;
-            transition: box-shadow 0.2s, background-color 0.2s;
-        }
-        .arcade-hotspot:hover {
-            background-color: rgba(255, 215, 0, 0.25);
-            box-shadow: 0 0 18px 6px rgba(255, 215, 0, 0.8);
-        }
-    </style>
-</head>
 <body>
-    <div class="top-bar">
-        <a href="./index.html" class="back-btn">Back to DesertCrown Town</a>
-    </div>
-    <h1>DesertCrown Animal Shelter</h1>
-    <p>Click the <strong>KibbleCrush Arcade Machine</strong> to play and earn Kibble Coins!</p>
+<header>
+  <div class="brand">DesertCrown <span>Town</span></div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <div class="pill">Coins: <span id="coinCount">60</span></div>
+    <div class="pill">Cats: <span id="catCount">0</span>/15</div>
+  </div>
+</header>
 
-    <div class="room-container">
-        <img src="./animalshelterDCT.jpg" alt="DesertCrown Animal Shelter Interior">
-        <a href="./kibble-crush/index.html" class="arcade-hotspot" title="Play KibbleCrush!"></a>
+<main>
+  <section class="panel">
+    <div id="shelterRoomStage">
+      <div class="row-between" style="margin-bottom:8px;">
+        <h2 style="border:none; margin:0; padding:0;">Animal Shelter</h2>
+        <button class="btn-gold" onclick="openKibbleCrush()">Play Kibble Crush</button>
+      </div>
+      <div class="room-wrap">
+        <img src="./animalshelterDCT.jpg" alt="Animal Shelter Interior" />
+        <div class="arcade-hotspot" onclick="openKibbleCrush()" title="Play KibbleCrush!"></div>
+      </div>
     </div>
+
+    <div id="kibbleStage">
+      <div class="row-between" style="width:100%; margin-bottom:6px;">
+        <strong style="color:#f3d27a;">KibbleCrush</strong>
+        <button class="btn-gold" style="padding:4px 10px;" onclick="closeKibbleCrush()">Back to Shelter</button>
+      </div>
+      <div style="font-size:0.84rem; margin-bottom:6px;">
+        Coins: <strong id="score">0</strong> | Turns: <strong id="turns">20</strong>
+      </div>
+      <div id="board"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="nav-strip">
+      <button class="btn-outline" onclick="location.href='./index.html'">My Cattery</button>
+      <button class="btn-gold" onclick="closeKibbleCrush()">Shelter</button>
+      <button class="btn-outline" onclick="location.href='./index.html'">General Store</button>
+      <button class="btn-outline" onclick="location.href='./index.html'">Show Hall</button>
+      <button class="btn-outline" onclick="location.href='./index.html'">Cat Cafe</button>
+      <button class="btn-outline" onclick="location.href='./index.html'">Travel</button>
+    </div>
+
+    <h3>Shelter Stations</h3>
+    <div class="card row-between">
+      <div><strong>Rescue Kennels</strong><br><small>Adopt rescued cats</small></div>
+      <button class="btn-primary" onclick="alert('Rescue Kennels coming soon!')">Browse</button>
+    </div>
+    <div class="card row-between">
+      <div><strong>Supply Shelf</strong><br><small>Volunteer for +5 Kibble Coins</small></div>
+      <button class="btn-sage" onclick="volunteer()">Volunteer (+5)</button>
+    </div>
+
+    <h3>Your Active Cats</h3>
+    <div id="catList"><div class="card">Your active cats appear here.</div></div>
+  </section>
+</main>
+
+<script src="./kibble-crush/candy.js?v=4"></script>
+<script>
+  function openKibbleCrush() {
+    document.getElementById("shelterRoomStage").style.display = "none";
+    document.getElementById("kibbleStage").style.display = "flex";
+  }
+  function closeKibbleCrush() {
+    document.getElementById("kibbleStage").style.display = "none";
+    document.getElementById("shelterRoomStage").style.display = "block";
+  }
+  function volunteer() {
+    let c = parseInt(document.getElementById("coinCount").innerText) + 5;
+    document.getElementById("coinCount").innerText = c;
+  }
+</script>
 </body>
 </html>
-
