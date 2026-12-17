@@ -419,12 +419,30 @@
 
   const state = JSON.parse(JSON.stringify(defaultState));
 
-  function saveGame() {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+   function saveGame() {
+    const json = JSON.stringify(state);
+    try { localStorage.setItem(SAVE_KEY, json); } catch (e) {}
+    try { window.name = "DCT_SAVE:" + json; } catch (e) {}
+    try {
+      const encoded = encodeURIComponent(json);
+      if (encoded.length < 3800) {
+        document.cookie = SAVE_KEY + "=" + encoded + "; max-age=31536000; path=/; SameSite=None; Secure";
+      }
+    } catch (e) {}
   }
 
   function loadGame() {
-    const raw = localStorage.getItem(SAVE_KEY);
+    let raw = null;
+    try { raw = localStorage.getItem(SAVE_KEY); } catch (e) {}
+    if (!raw) {
+      try {
+        const match = document.cookie.split("; ").find(row => row.startsWith(SAVE_KEY + "="));
+        if (match) raw = decodeURIComponent(match.split("=")[1]);
+      } catch (e) {}
+    }
+    if (!raw && typeof window.name === "string" && window.name.startsWith("DCT_SAVE:")) {
+      raw = window.name.slice(9);
+    }
     if (!raw) return;
     try {
       const saved = JSON.parse(raw);
@@ -433,6 +451,11 @@
       console.error("Save load error:", e);
     }
   }
+
+  window.addEventListener("pagehide", saveGame);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") saveGame();
+  });
 
   function log(m) {
     const b = document.getElementById('logBox');
