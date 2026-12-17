@@ -6,8 +6,11 @@ var score = 0;
 var turns = 20;
 var gameOver = false;
 
-var currTile;
-var otherTile;
+var currTile = null;
+var otherTile = null;
+var selectedTile = null;
+var touchStartX = 0;
+var touchStartY = 0;
 
 // Built-in Web Audio sound effects (no mp3 files needed)
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -75,12 +78,18 @@ function startGame() {
             tile.innerText = randomCandy();
             tile.draggable = true;
 
+            // Desktop Drag Events
             tile.addEventListener("dragstart", dragStart);
             tile.addEventListener("dragover", dragOver);
             tile.addEventListener("dragenter", dragEnter);
             tile.addEventListener("dragleave", dragLeave);
             tile.addEventListener("drop", dragDrop);
             tile.addEventListener("dragend", dragEnd);
+
+            // Mobile Touch & Desktop Click Events
+            tile.addEventListener("touchstart", handleTouchStart, { passive: false });
+            tile.addEventListener("touchend", handleTouchEnd, { passive: false });
+            tile.addEventListener("click", handleTileClick);
 
             document.getElementById("board").append(tile);
             row.push(tile);
@@ -89,8 +98,81 @@ function startGame() {
     }
 }
 
+function clearSelection() {
+    if (selectedTile) {
+        selectedTile.classList.remove("selected");
+        selectedTile = null;
+    }
+}
+
+function handleTileClick() {
+    if (gameOver || this.innerText === "") return;
+
+    if (!selectedTile) {
+        selectedTile = this;
+        selectedTile.classList.add("selected");
+        return;
+    }
+
+    if (selectedTile === this) {
+        clearSelection();
+        return;
+    }
+
+    let firstTile = selectedTile;
+    clearSelection();
+    attemptSwap(firstTile, this);
+}
+
+function handleTouchStart(e) {
+    if (gameOver) return;
+    e.preventDefault();
+    currTile = this;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+}
+
+function handleTouchEnd(e) {
+    if (gameOver || !currTile) return;
+    e.preventDefault();
+
+    let touchEndX = e.changedTouches[0].clientX;
+    let touchEndY = e.changedTouches[0].clientY;
+
+    let diffX = touchEndX - touchStartX;
+    let diffY = touchEndY - touchStartY;
+
+    // If finger barely moved, treat it as a tap-to-select / tap-to-swap
+    if (Math.abs(diffX) < 15 && Math.abs(diffY) < 15) {
+        handleTileClick.call(currTile);
+        currTile = null;
+        return;
+    }
+
+    clearSelection();
+
+    let coords = currTile.id.split("-");
+    let r = parseInt(coords[0]);
+    let c = parseInt(coords[1]);
+    let targetR = r;
+    let targetC = c;
+
+    if (Math.abs(diffX) > Math.abs(diffY)) {
+        targetC = diffX > 0 ? c + 1 : c - 1;
+    } else {
+        targetR = diffY > 0 ? r + 1 : r - 1;
+    }
+
+    if (targetR >= 0 && targetR < rows && targetC >= 0 && targetC < columns) {
+        attemptSwap(currTile, board[targetR][targetC]);
+    }
+
+    currTile = null;
+}
+
 function dragStart() {
     if (gameOver) return;
+    clearSelection();
     currTile = this;
 }
 
@@ -111,15 +193,22 @@ function dragDrop() {
 
 function dragEnd() {
     if (gameOver || !currTile || !otherTile) return;
-    if (currTile.innerText === "" || otherTile.innerText === "") return;
+    attemptSwap(currTile, otherTile);
+    currTile = null;
+    otherTile = null;
+}
 
-    let currCoords = currTile.id.split("-");
-    let r = parseInt(currCoords[0]);
-    let c = parseInt(currCoords[1]);
+function attemptSwap(tile1, tile2) {
+    if (!tile1 || !tile2) return;
+    if (tile1.innerText === "" || tile2.innerText === "") return;
 
-    let otherCoords = otherTile.id.split("-");
-    let r2 = parseInt(otherCoords[0]);
-    let c2 = parseInt(otherCoords[1]);
+    let coords1 = tile1.id.split("-");
+    let r = parseInt(coords1[0]);
+    let c = parseInt(coords1[1]);
+
+    let coords2 = tile2.id.split("-");
+    let r2 = parseInt(coords2[0]);
+    let c2 = parseInt(coords2[1]);
 
     let moveLeft = c2 == c - 1 && r == r2;
     let moveRight = c2 == c + 1 && r == r2;
@@ -129,15 +218,15 @@ function dragEnd() {
     let isAdjacent = moveLeft || moveRight || moveUp || moveDown;
 
     if (isAdjacent) {
-        let currImg = currTile.innerText;
-        let otherImg = otherTile.innerText;
-        currTile.innerText = otherImg;
-        otherTile.innerText = currImg;
+        let img1 = tile1.innerText;
+        let img2 = tile2.innerText;
+        tile1.innerText = img2;
+        tile2.innerText = img1;
 
         let validMove = checkValid();
         if (!validMove) {
-            currTile.innerText = currImg;
-            otherTile.innerText = otherImg;
+            tile1.innerText = img1;
+            tile2.innerText = img2;
             playSound("invalid");
         } else {
             turns -= 1;
@@ -153,8 +242,6 @@ function dragEnd() {
             }
         }
     }
-    currTile = null;
-    otherTile = null;
 }
 
 function crushCandy() {
